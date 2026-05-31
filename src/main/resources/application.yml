@@ -6,10 +6,10 @@ app:
     name: Joel Silva
     email: joeltadeu@gmail.com
   terms-of-service:
-    url: https://www.apache.org/licenses/LICENSE-2.0
+    url: https://opensource.org/licenses/MIT
   license:
-    type: Apache 2.0
-    url: https://www.apache.org/licenses/LICENSE-2.0
+    type: MIT
+    url: https://opensource.org/licenses/MIT
 
 spring:
   ## jpa:

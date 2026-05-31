@@ -1,0 +1,8 @@
+{
+  "uri": {
+    "customer": "/v1/customers",
+    "address": "/addresses",
+    "email": "/emails",
+    "document": "/documents"
+  }
+}

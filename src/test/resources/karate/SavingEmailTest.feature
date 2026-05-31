@@ -1,60 +1,46 @@
-Feature: Email API
+Feature: Email - Create, Update, Get by Id, Delete
 
-  Scenario: happy path to create a customer with email
+  @CreatingEmail
+  Scenario: Creating an Email
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def emailResponse = call read('EmailSteps.feature@CreateEmail') ({ customerId: customerId, type: 'WORK', email: 'jonh.coireall@tesco.ie' })
+    And match emailResponse.response.id == '#notnull'
+    * call read('EmailSteps.feature@DeleteEmail') ({ customerId: customerId, emailId: emailResponse.response.id })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-    * def customerId = null
+  @UpdatingEmail
+  Scenario: Updating an Email
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def emailResponse = call read('EmailSteps.feature@CreateEmail') ({ customerId: customerId, type: 'WORK', email: 'jonh.coireall@tesco.ie' })
+    * def emailId = emailResponse.response.id
+    * call read('EmailSteps.feature@UpdateEmail') ({ customerId: customerId, emailId: emailId, type: 'PERSONAL', email: 'jonh.coireall@gmail.com' })
+    * def getResponse = call read('EmailSteps.feature@GetEmailById') ({ customerId: customerId, emailId: emailId })
+    And match getResponse.response.type == 'PERSONAL'
+    And match getResponse.response.email == 'jonh.coireall@gmail.com'
+    * call read('EmailSteps.feature@DeleteEmail') ({ customerId: customerId, emailId: emailId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-      # create customer
-    * def payload = read('/data/customer-request.json')
-    * set payload.firstName = 'Jonh'
-    * set payload.lastName = 'Coireall'
-    * set payload.birthday = '1984-04-25'
-    * def response = call read('CustomerServiceClient.feature@CreateCustomer') {"payload": '#(payload)'}
-    * match response.status == 201
-    * def customerId = response.body.id
-    * match customerId != null
+  @GettingEmail
+  Scenario: Getting an Email
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def emailResponse = call read('EmailSteps.feature@CreateEmail') ({ customerId: customerId, type: 'WORK', email: 'jonh.coireall@tesco.ie' })
+    * def emailId = emailResponse.response.id
+    * def getResponse = call read('EmailSteps.feature@GetEmailById') ({ customerId: customerId, emailId: emailId })
+    And match getResponse.response.id == '#notnull'
+    And match getResponse.response.type == 'WORK'
+    And match getResponse.response.email == 'jonh.coireall@tesco.ie'
+    * call read('EmailSteps.feature@DeleteEmail') ({ customerId: customerId, emailId: emailId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-    # create email
-    * def params = {'customerId': '#(customerId)'}
-    * def payload = read('/data/email-request.json')
-    * set payload.type = 'WORK'
-    * set payload.email = 'jonh.coireall@tesco.ie'
-    * def response = call read('EmailServiceClient.feature@CreateEmail') {"params": '#(params)', "payload": '#(payload)'}
-    * match response.status == 201
-    * def emailId = response.body.id
-    * match emailId != null
-
-    # update email
-    * def params = {'customerId': '#(customerId)', 'emailId': '#(emailId)'}
-    * def payload = read('/data/email-request.json')
-    * set payload.type = 'PERSONAL'
-    * set payload.email = 'jonh.coireall@gmail.com'
-
-    * def response = call read('EmailServiceClient.feature@UpdateEmail') {"params": '#(params)', "payload": '#(payload)'}
-    * match response.status == 200
-
-    # get email
-    * def params = {'customerId': '#(customerId)', 'emailId': '#(emailId)'}
-    * print params
-    * def response = call read('EmailServiceClient.feature@GetEmailById') {"params": '#(params)'}
-    * print response
-    * match response.status == 200
-    * match response.body.type == 'PERSONAL'
-    * match response.body.email == 'jonh.coireall@gmail.com'
-
-    # delete email
-    * def params = {'customerId': '#(customerId)', 'emailId': '#(emailId)'}
-    * def response = call read('EmailServiceClient.feature@DeleteEmail') {"params": '#(params)'}
-    * match response.status == 204
-    * def response = call read('EmailServiceClient.feature@GetEmailById') {"params": '#(params)'}
-    * match response.status == 404
-
-    # delete customer
-    * def params = {'customerId': '#(customerId)'}
-    * def response = call read('CustomerServiceClient.feature@DeleteCustomer') {"params": '#(params)'}
-    * match response.status == 204
-    * print params
-    * def response = call read('CustomerServiceClient.feature@GetCustomerById') {"params": '#(params)'}
-    * print response.body
-    * print response.status
-    * match response.status == 404
+  @DeletingEmail
+  Scenario: Deleting an Email
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def emailResponse = call read('EmailSteps.feature@CreateEmail') ({ customerId: customerId, type: 'WORK', email: 'jonh.coireall@tesco.ie' })
+    * def emailId = emailResponse.response.id
+    * call read('EmailSteps.feature@DeleteEmail') ({ customerId: customerId, emailId: emailId })
+    * call read('EmailSteps.feature@GetEmailByIdNotFound') ({ customerId: customerId, emailId: emailId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })

@@ -14,23 +14,29 @@ import br.com.customer.openapi.model.AddressFilter;
 import br.com.customer.persistence.entity.Address;
 import br.com.customer.service.AddressService;
 import br.com.customer.web.exception.DataNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
-@ExtendWith(SpringExtension.class)
-@WebMvcTest({AddressController.class})
-@ContextConfiguration(classes = {Application.class, MapperConfig.class})
+@SpringBootTest(webEnvironment = WebEnvironment.MOCK, classes = {Application.class, MapperConfig.class})
 public class AddressControllerTest {
 
-  @Autowired private MockMvc mockMvc;
+  @Autowired private WebApplicationContext wac;
 
-  @MockBean private AddressService addressServiceMock;
+  @MockitoBean private AddressService addressServiceMock;
+
+  private MockMvc mockMvc;
+
+  @BeforeEach
+  void setUp() {
+    mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
+  }
 
   @Test
   public void createAddress_shouldCreate() throws Exception {

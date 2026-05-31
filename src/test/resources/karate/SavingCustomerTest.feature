@@ -1,42 +1,52 @@
-Feature: Customer API
+Feature: Customer - Create, Update, Get by Id, Get All, Delete
 
-  Scenario: happy path to create a customer
+    Background:
+      * url customerServiceUrl
+      * def customer_url = customerServiceUrl + uri.customer
+  
+    @CreatingCustomer
+    Scenario: Creating a Customer
+        * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+        And match customerResponse.response.id == '#notnull'
+        * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerResponse.response.id })
 
-    * def customerId = null
+    @UpdatingCustomer
+    Scenario: Updating a Customer
+        * def customerCreateResponse = call read('CustomerSteps.feature@CreateCustomer')
+        And match customerCreateResponse.response.id == '#notnull'
+        * def customerId = customerCreateResponse.response.id
+        * call read('CustomerSteps.feature@UpdateCustomer') ({ id: customerId, firstName: 'Karate', lastName: 'Customer', email: 'karate.customer@gmail.com' })
+        * def customerGetResponse = call read('CustomerSteps.feature@GetCustomerById') ({ id: customerId })
+        And match customerGetResponse.response.firstName == 'Karate'
+        And match customerGetResponse.response.lastName == 'Customer'
+        * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-      # create customer
-    * def payload = read('/data/customer-request.json')
-    * set payload.firstName = 'Jonh'
-    * set payload.lastName = 'Coireall'
-    * set payload.birthday = '1984-04-25'
-    * def response = call read('CustomerServiceClient.feature@CreateCustomer') {"payload": '#(payload)'}
-    * match response.status == 201
-    * def customerId = response.body.id
-    * match customerId != null
+    @GettingCustomer
+    Scenario: Getting a Customer
+        * def customerCreateResponse = call read('CustomerSteps.feature@CreateCustomer')
+        And match customerCreateResponse.response.id == '#notnull'
+        * def customerGetResponse = call read('CustomerSteps.feature@GetCustomerById') ({ id: customerCreateResponse.response.id })
+        * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerGetResponse.response.id })
 
-      # update customer
-    * def params = {'customerId': '#(customerId)'}
-    * def payload = read('/data/customer-request.json')
-    * set payload.firstName = 'Jonh'
-    * set payload.lastName = 'Murchadh'
-    * set payload.birthday = '1983-08-11'
+    @DeletingCustomer
+    Scenario: Deleting a Customer
+        * def customerCreateResponse = call read('CustomerSteps.feature@CreateCustomer')
+        And match customerCreateResponse.response.id == '#notnull'
+        * print customerCreateResponse
+        * def customerId = customerCreateResponse.response.id
+        * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
+        * def customerGetResponse = call read('CustomerSteps.feature@GetCustomerByIdNotFound') ({ id: customerId })
 
-    * def response = call read('CustomerServiceClient.feature@UpdateCustomer') {"params": '#(params)', "payload": '#(payload)'}
-    * print response
-    * match response.status == 200
-
-    # get customer
-    * def params = {'customerId': '#(customerId)'}
-    * def response = call read('CustomerServiceClient.feature@GetCustomerById') {"params": '#(params)'}
-
-    * match response.status == 200
-    * match response.body.firstName == 'Jonh'
-    * match response.body.lastName == 'Murchadh'
-    * match response.body.birthday == '1983-08-11'
-
-    # delete customer
-    * def params = {'customerId': '#(customerId)'}
-    * def response = call read('CustomerServiceClient.feature@DeleteCustomer') {"params": '#(params)'}
-    * match response.status == 204
-    * def response = call read('CustomerServiceClient.feature@GetCustomerById') {"params": '#(params)'}
-    * match response.status == 404
+    @GetCustomerList
+    Scenario: Get Customer List
+        * def customerCreateResponse = call read('CustomerSteps.feature@CreateCustomer')
+        And match customerCreateResponse.response.id == '#notnull'
+        Given url customer_url
+        When method GET
+        Then status 200
+        And match each response.content[*] == '#notnull'
+        And match each response.content[*] contains deep {id: '#number'}
+        And match each response.content[*] contains deep {firstName: '#string'}
+        And match each response.content[*] contains deep {lastName: '#string'}
+        And match each response.content[*] contains deep {birthday: '#string'}
+        * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerCreateResponse.response.id })

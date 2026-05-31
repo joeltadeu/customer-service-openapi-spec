@@ -1,60 +1,46 @@
-Feature: Document API
+Feature: Document - Create, Update, Get by Id, Delete
 
-  Scenario: happy path to create a customer with document
+  @CreatingDocument
+  Scenario: Creating a Document
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def documentResponse = call read('DocumentSteps.feature@CreateDocument') ({ customerId: customerId, type: 'PASSPORT', documentNumber: 'FK937848U' })
+    And match documentResponse.response.id == '#notnull'
+    * call read('DocumentSteps.feature@DeleteDocument') ({ customerId: customerId, documentId: documentResponse.response.id })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-    * def customerId = null
+  @UpdatingDocument
+  Scenario: Updating a Document
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def documentResponse = call read('DocumentSteps.feature@CreateDocument') ({ customerId: customerId, type: 'PASSPORT', documentNumber: 'FK937848U' })
+    * def documentId = documentResponse.response.id
+    * call read('DocumentSteps.feature@UpdateDocument') ({ customerId: customerId, documentId: documentId, type: 'PPS', documentNumber: 'R184728FB' })
+    * def getResponse = call read('DocumentSteps.feature@GetDocumentById') ({ customerId: customerId, documentId: documentId })
+    And match getResponse.response.type == 'PPS'
+    And match getResponse.response.documentNumber == 'R184728FB'
+    * call read('DocumentSteps.feature@DeleteDocument') ({ customerId: customerId, documentId: documentId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-      # create customer
-    * def payload = read('/data/customer-request.json')
-    * set payload.firstName = 'Jonh'
-    * set payload.lastName = 'Coireall'
-    * set payload.birthday = '1984-04-25'
-    * def response = call read('CustomerServiceClient.feature@CreateCustomer') {"payload": '#(payload)'}
-    * match response.status == 201
-    * def customerId = response.body.id
-    * match customerId != null
+  @GettingDocument
+  Scenario: Getting a Document
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def documentResponse = call read('DocumentSteps.feature@CreateDocument') ({ customerId: customerId, type: 'PASSPORT', documentNumber: 'FK937848U' })
+    * def documentId = documentResponse.response.id
+    * def getResponse = call read('DocumentSteps.feature@GetDocumentById') ({ customerId: customerId, documentId: documentId })
+    And match getResponse.response.id == '#notnull'
+    And match getResponse.response.type == 'PASSPORT'
+    And match getResponse.response.documentNumber == 'FK937848U'
+    * call read('DocumentSteps.feature@DeleteDocument') ({ customerId: customerId, documentId: documentId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-    # create document
-    * def params = {'customerId': '#(customerId)'}
-    * def payload = read('/data/document-request.json')
-    * set payload.type = 'PASSPORT'
-    * set payload.documentNumber = 'FK937848U'
-    * def response = call read('DocumentServiceClient.feature@CreateDocument') {"params": '#(params)', "payload": '#(payload)'}
-    * match response.status == 201
-    * def documentId = response.body.id
-    * match documentId != null
-
-    # update document
-    * def params = {'customerId': '#(customerId)', 'documentId': '#(documentId)'}
-    * def payload = read('/data/document-request.json')
-    * set payload.type = 'PPS'
-    * set payload.documentNumber = 'R184728FB'
-
-    * def response = call read('DocumentServiceClient.feature@UpdateDocument') {"params": '#(params)', "payload": '#(payload)'}
-    * match response.status == 200
-
-    # get document
-    * def params = {'customerId': '#(customerId)', 'documentId': '#(documentId)'}
-    * print params
-    * def response = call read('DocumentServiceClient.feature@GetDocumentById') {"params": '#(params)'}
-    * print response
-    * match response.status == 200
-    * match response.body.type == 'PPS'
-    * match response.body.documentNumber == 'R184728FB'
-
-    # delete document
-    * def params = {'customerId': '#(customerId)', 'documentId': '#(documentId)'}
-    * def response = call read('DocumentServiceClient.feature@DeleteDocument') {"params": '#(params)'}
-    * match response.status == 204
-    * def response = call read('DocumentServiceClient.feature@GetDocumentById') {"params": '#(params)'}
-    * match response.status == 404
-
-    # delete customer
-    * def params = {'customerId': '#(customerId)'}
-    * def response = call read('CustomerServiceClient.feature@DeleteCustomer') {"params": '#(params)'}
-    * match response.status == 204
-    * print params
-    * def response = call read('CustomerServiceClient.feature@GetCustomerById') {"params": '#(params)'}
-    * print response.body
-    * print response.status
-    * match response.status == 404
+  @DeletingDocument
+  Scenario: Deleting a Document
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def documentResponse = call read('DocumentSteps.feature@CreateDocument') ({ customerId: customerId, type: 'PASSPORT', documentNumber: 'FK937848U' })
+    * def documentId = documentResponse.response.id
+    * call read('DocumentSteps.feature@DeleteDocument') ({ customerId: customerId, documentId: documentId })
+    * call read('DocumentSteps.feature@GetDocumentByIdNotFound') ({ customerId: customerId, documentId: documentId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })

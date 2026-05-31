@@ -1,9 +1,7 @@
 Feature: String boot Actuator check
 
-  Background:
-    * url customerServiceUrl
-
   Scenario: actuator available
+    * url customerServiceUrl
     Given path '/actuator'
-    When method get
+    When method GET
     Then status 200

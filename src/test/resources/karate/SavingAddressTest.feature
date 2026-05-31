@@ -1,69 +1,47 @@
-Feature: Address API
+Feature: Address - Create, Update, Get by Id, Delete
 
-  Scenario: happy path to create a customer with address
+  @CreatingAddress
+  Scenario: Creating an Address
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def addressResponse = call read('AddressSteps.feature@CreateAddress') ({ customerId: customerId, street: 'Tamarisk, Piperstown Road', complement: '110', city: 'Dublin', county: 'County Dublin', country: 'Ireland', eircode: 'D24EHN2' })
+    And match addressResponse.response.id == '#notnull'
+    * call read('AddressSteps.feature@DeleteAddress') ({ customerId: customerId, addressId: addressResponse.response.id })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-    * def customerId = null
+  @UpdatingAddress
+  Scenario: Updating an Address
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def addressResponse = call read('AddressSteps.feature@CreateAddress') ({ customerId: customerId, street: 'Tamarisk, Piperstown Road', complement: '110', city: 'Dublin', county: 'County Dublin', country: 'Ireland', eircode: 'D24EHN2' })
+    * def addressId = addressResponse.response.id
+    * call read('AddressSteps.feature@UpdateAddress') ({ customerId: customerId, addressId: addressId, street: 'Advance business park, M50', complement: '115', city: 'Fingal', county: 'County Dublin', country: 'Ireland', eircode: 'K67XF78' })
+    * def getResponse = call read('AddressSteps.feature@GetAddressById') ({ customerId: customerId, addressId: addressId })
+    And match getResponse.response.street == 'Advance business park, M50'
+    And match getResponse.response.complement == '115'
+    And match getResponse.response.city == 'Fingal'
+    And match getResponse.response.eircode == 'K67XF78'
+    * call read('AddressSteps.feature@DeleteAddress') ({ customerId: customerId, addressId: addressId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-      # create customer
-    * def payload = read('/data/customer-request.json')
-    * set payload.firstName = 'Jonh'
-    * set payload.lastName = 'Coireall'
-    * set payload.birthday = '1984-04-25'
-    * def response = call read('CustomerServiceClient.feature@CreateCustomer') {"payload": '#(payload)'}
-    * match response.status == 201
-    * def customerId = response.body.id
-    * match customerId != null
+  @GettingAddress
+  Scenario: Getting an Address
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def addressResponse = call read('AddressSteps.feature@CreateAddress') ({ customerId: customerId, street: 'Tamarisk, Piperstown Road', complement: '110', city: 'Dublin', county: 'County Dublin', country: 'Ireland', eircode: 'D24EHN2' })
+    * def addressId = addressResponse.response.id
+    * def getResponse = call read('AddressSteps.feature@GetAddressById') ({ customerId: customerId, addressId: addressId })
+    And match getResponse.response.id == '#notnull'
+    And match getResponse.response.street == 'Tamarisk, Piperstown Road'
+    * call read('AddressSteps.feature@DeleteAddress') ({ customerId: customerId, addressId: addressId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
 
-    # create address
-    * def params = {'customerId': '#(customerId)'}
-    * def payload = read('/data/address-request.json')
-    * set payload.street = 'Tamarisk, Piperstown Road'
-    * set payload.complement = '110'
-    * set payload.city = 'Dublin'
-    * set payload.county = 'County Dublin'
-    * set payload.country = 'Ireland'
-    * set payload.eircode = 'D24EHN2'
-    * def response = call read('AddressServiceClient.feature@CreateAddress') {"params": '#(params)', "payload": '#(payload)'}
-    * match response.status == 201
-    * def addressId = response.body.id
-    * match addressId != null
-
-    # update address
-    * def params = {'customerId': '#(customerId)', 'addressId': '#(addressId)'}
-    * def payload = read('/data/address-request.json')
-    * set payload.street = 'Advance business park, M50'
-    * set payload.complement = '115'
-    * set payload.city = 'Fingal'
-    * set payload.county = 'County Dublin'
-    * set payload.country = 'Ireland'
-    * set payload.eircode = 'K67XF78'
-
-    * def response = call read('AddressServiceClient.feature@UpdateAddress') {"params": '#(params)', "payload": '#(payload)'}
-    * print response
-    * match response.status == 200
-
-    # get address
-    * def params = {'customerId': '#(customerId)', 'addressId': '#(addressId)'}
-    * def response = call read('AddressServiceClient.feature@GetAddressById') {"params": '#(params)'}
-
-    * match response.status == 200
-    * match response.body.street == 'Advance business park, M50'
-    * match response.body.complement == '115'
-    * match response.body.city == 'Fingal'
-    * match response.body.county == 'County Dublin'
-    * match response.body.country == 'Ireland'
-    * match response.body.eircode == 'K67XF78'
-
-    # delete address
-    * def params = {'customerId': '#(customerId)', 'addressId': '#(addressId)'}
-    * def response = call read('AddressServiceClient.feature@DeleteAddress') {"params": '#(params)'}
-    * match response.status == 204
-    * def response = call read('AddressServiceClient.feature@GetAddressById') {"params": '#(params)'}
-    * match response.status == 404
-
-    # delete customer
-    * def params = {'customerId': '#(customerId)'}
-    * def response = call read('CustomerServiceClient.feature@DeleteCustomer') {"params": '#(params)'}
-    * match response.status == 204
-    * def response = call read('CustomerServiceClient.feature@GetCustomerById') {"params": '#(params)'}
-    * match response.status == 404
+  @DeletingAddress
+  Scenario: Deleting an Address
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def addressResponse = call read('AddressSteps.feature@CreateAddress') ({ customerId: customerId, street: 'Tamarisk, Piperstown Road', complement: '110', city: 'Dublin', county: 'County Dublin', country: 'Ireland', eircode: 'D24EHN2' })
+    * def addressId = addressResponse.response.id
+    * call read('AddressSteps.feature@DeleteAddress') ({ customerId: customerId, addressId: addressId })
+    * call read('AddressSteps.feature@GetAddressByIdNotFound') ({ customerId: customerId, addressId: addressId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })

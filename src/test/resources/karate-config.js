@@ -4,7 +4,6 @@ function fn() {
     config.connectTimeout = 120000;
     config.readTimeout = 120000;
 
-    config.default = read('_defaults.json');
     config.env = karate.env ? karate.env : "local";
     config.customerServiceUrl = `http://localhost:${karate.properties['port']}`;
 
@@ -35,6 +34,9 @@ function fn() {
             return value;
         }
     }
+
+    const defaults = read('classpath:karate/_defaults.json');
+    config.uri = defaults.uri;
 
     return config;
 }
