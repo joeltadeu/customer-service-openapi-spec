@@ -52,11 +52,28 @@ flowchart TB
     repository --> mysql[("MySQL")]
 ```
 
+The Maven plugin generates two packages:
+
+- `br.com.customer.openapi.api`: the controller interfaces
+- `br.com.customer.openapi.model`: the requests, responses and filters
+
 To change the API:
 
 1. Edit `src/main/resources/static/openapi.yaml`.
 2. Run `./mvnw compile`. The code in `target/generated-sources/openapi` is generated again; never edit it by hand.
 3. Implement what changed in the controllers in `br.com.customer.web.controller`.
+
+### Layers
+
+All four resources (`Customer`, `Address`, `Email` and `Document`) follow the same structure, in `src/main/java/br/com/customer`:
+
+| Package                  | Responsibility                                                          |
+|--------------------------|-------------------------------------------------------------------------|
+| `web/controller`         | Implements the generated interfaces and delegates to the service        |
+| `service`                | Business logic                                                          |
+| `persistence/repository` | SQL queries, with Spring's `NamedParameterJdbcTemplate`                 |
+
+Addresses, emails and documents always belong to a customer, so `customerId` is part of their URLs and of the queries that read them.
 
 ### Entity Relationship Diagram
 
@@ -198,6 +215,12 @@ Run every test and the coverage check. Docker must be running: the tests that ne
 
 [JaCoCo](https://www.jacoco.org/jacoco/) fails the build when the tests cover less than 80% of the lines. Generated code is not counted. The report is in `target/site/jacoco/index.html`.
 
+Run a single test class:
+
+```bash
+./mvnw test -Dtest=CustomerServiceTest
+```
+
 ### Karate API Tests
 
 Karate tests start the application on a random port and run end-to-end API scenarios. `*Steps.feature` files hold the reusable steps, and `Saving*Test.feature` files hold the create, update, get, list and delete scenarios of each resource. `Actuator.feature` checks that Actuator is available.
@@ -207,6 +230,21 @@ Karate tests start the application on a random port and run end-to-end API scena
 ```
 
 Results are generated in the `target/karate-reports/` folder.
+
+To write a new scenario:
+
+- Put each HTTP call in a `*Steps.feature` file, as a scenario with its own tag and `@ignore`, and check the status there with `Then status`.
+- Call it from a `Saving*Test.feature` file and read the result in `response`:
+
+  ```gherkin
+  * def emailResponse = call read('EmailSteps.feature@CreateEmail') ({ customerId: customerId, type: 'WORK', email: 'john@tesco.ie' })
+  * def emailId = emailResponse.response.id
+  ```
+
+- `karate-config.js` provides `customerServiceUrl` and `uri` (`uri.customer`, `uri.address`, `uri.email` and `uri.document`). Use them directly, without a `config.` prefix.
+- The `Background` of a steps file also runs when the file is called.
+- Use `Given path '/endpoint'` after `* url customerServiceUrl`, or `Given url fullUrl` when the URL is already complete.
+- The default request bodies are in `src/test/resources/karate/data`.
 
 ![Alt text](_assets/karate/karate-test-report.png?raw=true "Karate Test Report")
 
