@@ -37,9 +37,6 @@ public class DocumentQueries {
   public static final String DOCUMENT_FIND_BY_CUSTOMER_ID_QUERY =
       "SELECT d.* FROM `customer_document` d WHERE d.customer_id = :customerId AND d.id = :id";
 
-  public static final String DOCUMENT_FIND_BY_ID_QUERY =
-      "SELECT d.* FROM `customer_document` WHERE d.id = :id";
-
   public static final String DOCUMENT_FIND_ALL_BY_CUSTOMER_ID_QUERY =
       "SELECT d.* FROM `customer_document` d WHERE d.customer_id = :customerId";
 

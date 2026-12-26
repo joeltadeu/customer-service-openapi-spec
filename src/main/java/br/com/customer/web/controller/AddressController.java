@@ -4,19 +4,20 @@ import br.com.customer.openapi.api.AddressControllerApi;
 import br.com.customer.openapi.model.*;
 import br.com.customer.persistence.entity.Address;
 import br.com.customer.service.AddressService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequiredArgsConstructor
 public class AddressController implements AddressControllerApi, IController {
   private final AddressService service;
-  private final ObjectMapper objectMapper;
+  @Qualifier("modelMapper") private final ObjectMapper objectMapper;
 
   @Override
   public ResponseEntity<AddressResponse> createAddress(Long customerId, AddressRequest request) {

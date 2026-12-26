@@ -36,7 +36,6 @@ public class EmailQueries {
   public static final String EMAIL_FIND_BY_CUSTOMER_ID_QUERY =
       "SELECT e.* FROM `customer_email` e WHERE e.customer_id = :customerId AND e.id = :id ";
 
-  public static final String EMAIL_FIND_BY_ID_QUERY = "SELECT e.* FROM `customer_email` e WHERE e.id = :id";
   public static final String EMAIL_FIND_ALL_BY_CUSTOMER_ID_QUERY =
       "SELECT e.* FROM `customer_email` e WHERE e.customer_id = :customerId";
 

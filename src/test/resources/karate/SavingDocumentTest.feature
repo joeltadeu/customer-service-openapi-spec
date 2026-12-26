@@ -1,4 +1,4 @@
-Feature: Document - Create, Update, Get by Id, Delete
+Feature: Document - Create, Update, Get by Id, Get All, Delete
 
   @CreatingDocument
   Scenario: Creating a Document
@@ -43,4 +43,23 @@ Feature: Document - Create, Update, Get by Id, Delete
     * def documentId = documentResponse.response.id
     * call read('DocumentSteps.feature@DeleteDocument') ({ customerId: customerId, documentId: documentId })
     * call read('DocumentSteps.feature@GetDocumentByIdNotFound') ({ customerId: customerId, documentId: documentId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
+
+  @ListingDocuments
+  Scenario: Listing Documents with a filter
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def documentResponse = call read('DocumentSteps.feature@CreateDocument') ({ customerId: customerId, type: 'PASSPORT', documentNumber: 'FK937848U' })
+    * def documentsUrl = customerServiceUrl + uri.customer + '/' + customerId + uri.document
+    Given url documentsUrl
+    And param type = 'PASSPORT'
+    When method GET
+    Then status 200
+    And match response.totalElements == 1
+    And match response.content[0].id == documentResponse.response.id
+    Given url documentsUrl
+    And param type = 'PPS'
+    When method GET
+    Then status 200
+    And match response.totalElements == 0
     * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })

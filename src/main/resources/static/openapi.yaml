@@ -122,7 +122,7 @@ paths:
                              {
                                  "attribute": "lastName",
                                  "errors": [
-                                     Last name cannot be null"
+                                     "Last name cannot be null"
                                  ]
                              },
                              {
@@ -352,7 +352,7 @@ paths:
                              {
                                  "attribute": "email",
                                  "errors": [
-                                     Email cannot be null"
+                                     "Email cannot be null"
                                  ]
                              }
                          ]
@@ -554,7 +554,7 @@ paths:
                              {
                                  "attribute": "documentNumber",
                                  "errors": [
-                                     Document number cannot be null"
+                                     "Document number cannot be null"
                                  ]
                              }
                          ]
@@ -727,7 +727,7 @@ paths:
                              {
                                  "attribute": "eircode",
                                  "errors": [
-                                     Eircode cannot be null"
+                                     "Eircode cannot be null"
                                  ]
                              },
                              {
@@ -844,6 +844,8 @@ paths:
           schema:
             $ref: '#/components/schemas/CustomerFilter'
       responses:
+        "400":
+          description: A paging, sorting or filter parameter is invalid
         "500":
           description: An unexpected error occurred during retrieve the customers
             list
@@ -901,7 +903,7 @@ paths:
                              {
                                  "attribute": "lastName",
                                  "errors": [
-                                     Last name cannot be null"
+                                     "Last name cannot be null"
                                  ]
                              },
                              {
@@ -952,6 +954,8 @@ paths:
           schema:
             $ref: '#/components/schemas/EmailFilter'
       responses:
+        "400":
+          description: A paging, sorting or filter parameter is invalid
         "500":
           description: An unexpected error occurred during retrieve the customer emails
             list
@@ -1024,7 +1028,7 @@ paths:
                              {
                                  "attribute": "email",
                                  "errors": [
-                                     Email cannot be null"
+                                     "Email cannot be null"
                                  ]
                              }
                          ]
@@ -1063,6 +1067,8 @@ paths:
           schema:
             $ref: '#/components/schemas/DocumentFilter'
       responses:
+        "400":
+          description: A paging, sorting or filter parameter is invalid
         "200":
           description: Return customer documents list
           content:
@@ -1135,7 +1141,7 @@ paths:
                              {
                                  "attribute": "documentNumber",
                                  "errors": [
-                                     Document number cannot be null"
+                                     "Document number cannot be null"
                                  ]
                              }
                          ]
@@ -1174,6 +1180,8 @@ paths:
           schema:
             $ref: '#/components/schemas/AddressFilter'
       responses:
+        "400":
+          description: A paging, sorting or filter parameter is invalid
         "200":
           description: Return customer addresses list
           content:
@@ -1240,7 +1248,7 @@ paths:
                              {
                                  "attribute": "eircode",
                                  "errors": [
-                                     Eircode cannot be null"
+                                     "Eircode cannot be null"
                                  ]
                              },
                              {
@@ -1483,12 +1491,14 @@ components:
       properties:
         pageNumber:
           type: integer
+          minimum: 0
           description: Zero-base page index (0..N)
           format: int32
           example: 0
           default: 0
         pageSize:
           type: integer
+          minimum: 1
           description: Number of records per page
           format: int32
           example: 10
@@ -1496,13 +1506,13 @@ components:
         sortDirection:
           type: string
           description: Sort direction
-          example: ASC|DESC
+          example: ASC
           enum:
             - ASC
             - DESC
         sortBy:
           type: string
-          description: Sort column name
+          description: "Field to sort by: id, firstName, lastName, birthday. The default is id"
           example: firstName
         firstName:
           type: string
@@ -1579,12 +1589,14 @@ components:
       properties:
         pageNumber:
           type: integer
+          minimum: 0
           description: Zero-base page index (0..N)
           format: int32
           example: 0
           default: 0
         pageSize:
           type: integer
+          minimum: 1
           description: Number of records per page
           format: int32
           example: 10
@@ -1592,14 +1604,14 @@ components:
         sortDirection:
           type: string
           description: Sort direction
-          example: ASC|DESC
+          example: ASC
           enum:
             - ASC
             - DESC
         sortBy:
           type: string
-          description: Sort column name
-          example: firstName
+          description: "Field to sort by: id, type, email. The default is id"
+          example: type
         type:
           type: string
           description: Email type to be searched
@@ -1651,12 +1663,14 @@ components:
       properties:
         pageNumber:
           type: integer
+          minimum: 0
           description: Zero-base page index (0..N)
           format: int32
           example: 0
           default: 0
         pageSize:
           type: integer
+          minimum: 1
           description: Number of records per page
           format: int32
           example: 10
@@ -1664,14 +1678,14 @@ components:
         sortDirection:
           type: string
           description: Sort direction
-          example: ASC|DESC
+          example: ASC
           enum:
             - ASC
             - DESC
         sortBy:
           type: string
-          description: Sort column name
-          example: firstName
+          description: "Field to sort by: id, type, documentNumber. The default is id"
+          example: type
         type:
           type: string
           description: Document type to be searched
@@ -1724,12 +1738,14 @@ components:
       properties:
         pageNumber:
           type: integer
+          minimum: 0
           description: Zero-base page index (0..N)
           format: int32
           example: 0
           default: 0
         pageSize:
           type: integer
+          minimum: 1
           description: Number of records per page
           format: int32
           example: 10
@@ -1737,14 +1753,14 @@ components:
         sortDirection:
           type: string
           description: Sort direction
-          example: ASC|DESC
+          example: ASC
           enum:
             - ASC
             - DESC
         sortBy:
           type: string
-          description: Sort column name
-          example: firstName
+          description: "Field to sort by: id, street, complement, city, county, country, eircode. The default is id"
+          example: street
         street:
           type: string
           description: Street to be searched

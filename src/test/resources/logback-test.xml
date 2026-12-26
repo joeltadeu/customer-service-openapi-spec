@@ -18,7 +18,7 @@
     </appender>
 
     <!-- Karate Logger - Captures all Karate framework logs -->
-    <logger name="com.intuit.karate" level="DEBUG">
+    <logger name="io.karatelabs" level="DEBUG">
         <appender-ref ref="STDOUT" />
         <appender-ref ref="FILE" />
     </logger>

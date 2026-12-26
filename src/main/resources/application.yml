@@ -12,40 +12,20 @@ app:
     url: https://opensource.org/licenses/MIT
 
 spring:
-  ## jpa:
-  ##   generate-ddl: false
-  ##   hibernate:
-  ##     ddl-auto: none
   sql:
     init:
       mode: always
   application:
     name: customer-service
-  ##  datasource:
-  ##    url: ${database.url}
-  ##    username: ${database.username}
-  ##    password: ${database.password}
-  ##    driver-class-name: com.mysql.cj.jdbc.Driver
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     deserialization:
       fail-on-unknown-properties: true
-  logging:
-    pattern:
-      console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr([${springAppName:-},%X{X-B3-TraceId:-},%X{X-B3-SpanId:-},%X{X-Span-Export:-}]){yellow} %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"
-    level:
-      org.springframework: WARN
-      org.hibernate: WARN
 
 server:
   port: 9081
 
 management:
-  endpoint:
-    metrics:
-      enabled: true
-    prometheus:
-      enabled: true
   endpoints:
     web:
       exposure:
