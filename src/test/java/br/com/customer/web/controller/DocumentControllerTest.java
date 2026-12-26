@@ -5,39 +5,30 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.customer.Application;
 import br.com.customer.config.MapperConfig;
 import br.com.customer.openapi.model.DocumentFilter;
 import br.com.customer.persistence.entity.Document;
 import br.com.customer.persistence.entity.enums.DocumentTypeEnum;
 import br.com.customer.service.DocumentService;
 import br.com.customer.web.exception.DataNotFoundException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest(webEnvironment = WebEnvironment.MOCK, classes = {Application.class, MapperConfig.class})
+@WebMvcTest(DocumentController.class)
+@Import(MapperConfig.class)
 public class DocumentControllerTest {
 
-  @Autowired private WebApplicationContext wac;
+  @Autowired private MockMvc mockMvc;
 
   @MockitoBean private DocumentService documentServiceMock;
-
-  private MockMvc mockMvc;
-
-  @BeforeEach
-  void setUp() {
-    mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
-  }
 
   @Test
   public void createDocument_shouldCreate() throws Exception {
@@ -55,6 +46,7 @@ public class DocumentControllerTest {
                 .contentType(APPLICATION_JSON)
                 .content(requestJson))
         .andExpect(status().is(201))
+        .andExpect(header().string("Location", "http://localhost/v1/customers/1/documents/1"))
         .andExpect(jsonPath("id").value(documentId));
 
     verify(documentServiceMock, times(1)).create(any(Document.class));

@@ -1,5 +1,6 @@
 package br.com.customer.util;
-import com.github.javafaker.Faker;
+
+import net.datafaker.Faker;
 
 public class RandomData {
     private static final Faker faker = new Faker();
@@ -10,10 +11,5 @@ public class RandomData {
 
     public static String randomLastName() {
         return faker.name().lastName();
-    }
-
-    public static String randomEmail(String first, String last) {
-        System.out.println((first + "." + last + "@example.com").toLowerCase());
-        return (first + "." + last + "@example.com").toLowerCase();
     }
 }

@@ -8,11 +8,10 @@ import br.com.customer.persistence.entity.enums.DocumentTypeEnum;
 import br.com.customer.web.exception.DataNotFoundException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -21,8 +20,13 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Log4j2
 public class DocumentRepository implements IRepository {
+  private static final Map<String, String> SORT_COLUMNS =
+      Map.of(
+          "id", "d.id",
+          "type", "d.type",
+          "documentNumber", "d.document_number");
+
   private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
   public DocumentRepository(NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
@@ -76,13 +80,8 @@ public class DocumentRepository implements IRepository {
     MapSqlParameterSource namedParameters = new MapSqlParameterSource();
     namedParameters.addValue(DOCUMENT_CUSTOMER_ID_PARAM, customerId);
 
-    try {
-      return namedParameterJdbcTemplate.query(
-          query.toString(), namedParameters, DocumentRepository::mapRow);
-    } catch (Exception e) {
-      log.error(e);
-      return Collections.emptyList();
-    }
+    return namedParameterJdbcTemplate.query(
+        query.toString(), namedParameters, DocumentRepository::mapRow);
   }
 
   public List<Document> findAll(Long customerId, DocumentFilter filter) {
@@ -90,16 +89,12 @@ public class DocumentRepository implements IRepository {
     MapSqlParameterSource namedParameters = new MapSqlParameterSource();
 
     addConditions(query, namedParameters, filter, customerId);
+    addSorting(query, SORT_COLUMNS, filter.getSortBy(), filter.getSortDirection());
     addPagination(
         query, filter.getPageSize(), (long) filter.getPageSize() * filter.getPageNumber());
 
-    try {
-      return namedParameterJdbcTemplate.query(
-          query.toString(), namedParameters, DocumentRepository::mapRow);
-    } catch (Exception e) {
-      log.error(e);
-      return Collections.emptyList();
-    }
+    return namedParameterJdbcTemplate.query(
+        query.toString(), namedParameters, DocumentRepository::mapRow);
   }
 
   public int findAllCount(Long customerId, DocumentFilter filter) {

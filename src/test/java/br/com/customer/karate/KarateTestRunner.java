@@ -26,7 +26,7 @@ public class KarateTestRunner {
 
     var results =
         Runner.path(
-                // "classpath:karate/Actuator.feature"
+                "classpath:karate/Actuator.feature",
                 "classpath:karate/SavingCustomerTest.feature",
                 "classpath:karate/SavingAddressTest.feature",
                 "classpath:karate/SavingEmailTest.feature",

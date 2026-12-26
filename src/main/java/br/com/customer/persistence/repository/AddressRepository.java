@@ -7,11 +7,10 @@ import br.com.customer.persistence.entity.Address;
 import br.com.customer.web.exception.DataNotFoundException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -20,8 +19,17 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Log4j2
 public class AddressRepository implements IRepository {
+  private static final Map<String, String> SORT_COLUMNS =
+      Map.of(
+          "id", "a.id",
+          "street", "a.street",
+          "complement", "a.complement",
+          "city", "a.city",
+          "county", "a.county",
+          "country", "a.country",
+          "eircode", "a.eircode");
+
   private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
   public AddressRepository(NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
@@ -70,26 +78,14 @@ public class AddressRepository implements IRepository {
                     "Address with id %s and customer id %s was not found", id, customerId)));
   }
 
-  public Optional<Address> findById(Long id) {
-    MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-    namedParameters.addValue(ADDRESS_ID_PARAM, id);
-
-    return this.getEntity(ADDRESS_FIND_BY_ID, namedParameters);
-  }
-
   public List<Address> findAllByCustomerId(Long customerId) {
 
     var query = queryBuilder(ADDRESS_FIND_ALL_BY_CUSTOMER_ID_QUERY);
     MapSqlParameterSource namedParameters = new MapSqlParameterSource();
     namedParameters.addValue(ADDRESS_CUSTOMER_ID_PARAM, customerId);
 
-    try {
-      return namedParameterJdbcTemplate.query(
-          query.toString(), namedParameters, AddressRepository::mapRow);
-    } catch (Exception e) {
-      log.error(e);
-      return Collections.emptyList();
-    }
+    return namedParameterJdbcTemplate.query(
+        query.toString(), namedParameters, AddressRepository::mapRow);
   }
 
   public List<Address> findAll(Long hotelId, AddressFilter filter) {
@@ -97,16 +93,12 @@ public class AddressRepository implements IRepository {
     MapSqlParameterSource namedParameters = new MapSqlParameterSource();
 
     addConditions(query, namedParameters, filter, hotelId);
+    addSorting(query, SORT_COLUMNS, filter.getSortBy(), filter.getSortDirection());
     addPagination(
         query, filter.getPageSize(), (long) filter.getPageSize() * filter.getPageNumber());
 
-    try {
-      return namedParameterJdbcTemplate.query(
-          query.toString(), namedParameters, AddressRepository::mapRow);
-    } catch (Exception e) {
-      log.error(e);
-      return Collections.emptyList();
-    }
+    return namedParameterJdbcTemplate.query(
+        query.toString(), namedParameters, AddressRepository::mapRow);
   }
 
   public int findAllCount(Long hotelId, AddressFilter filter) {

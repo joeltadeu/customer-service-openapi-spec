@@ -1,5 +1,6 @@
 package br.com.customer.util;
 
+import br.com.customer.config.MapperConfig;
 import br.com.customer.openapi.model.*;
 import br.com.customer.persistence.entity.Address;
 import br.com.customer.persistence.entity.Customer;
@@ -7,46 +8,21 @@ import br.com.customer.persistence.entity.Document;
 import br.com.customer.persistence.entity.Email;
 import br.com.customer.persistence.entity.enums.DocumentTypeEnum;
 import br.com.customer.persistence.entity.enums.EmailTypeEnum;
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import java.util.TimeZone;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import tools.jackson.databind.ObjectMapper;
 
 public class TestUtil {
-  private static final ObjectMapper mapper;
+  private static final ObjectMapper mapper = new MapperConfig().modelMapper();
 
-  static {
-    mapper = new ObjectMapper();
-    mapper.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
-    mapper.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
-    mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-    mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
-    mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
-    mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
-    mapper.registerModule(new JavaTimeModule());
-    DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    dateFormat.setTimeZone(TimeZone.getDefault());
-    mapper.setDateFormat(dateFormat);
-  }
-
-  public static String getJsonFromObject(Object object) throws JsonProcessingException {
-    ObjectWriter ow = mapper.writer().withDefaultPrettyPrinter();
-    return ow.writeValueAsString(object);
+  public static String getJsonFromObject(Object object) {
+    return mapper.writeValueAsString(object);
   }
 
   public static Customer getCustomer(Long id) {
