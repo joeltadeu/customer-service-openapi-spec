@@ -51,7 +51,6 @@ public class AddressQueries {
   public static final String ADDRESS_FIND_ALL_BY_CUSTOMER_ID_QUERY =
       "SELECT a.* from `customer_address` a WHERE a.customer_id = :customerId";
 
-  public static final String ADDRESS_FIND_BY_ID = "SELECT a.* from `customer_address` WHERE a.id = :id";
   public static final String ADDRESS_FIND_ALL_QUERY = "SELECT a.* FROM `customer_address` a ";
   public static final String ADDRESS_FIND_COUNT_ALL_QUERY = "SELECT COUNT(a.id) FROM `customer_address` a ";
   public static final String ADDRESS_DELETE_BY_ID_QUERY = "DELETE FROM `customer_address` WHERE id = :id";

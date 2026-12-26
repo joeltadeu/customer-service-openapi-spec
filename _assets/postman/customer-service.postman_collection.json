@@ -10,57 +10,14 @@
 			"name": "customer",
 			"item": [
 				{
-					"name": "Get Customers",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Customer By Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"{{customerId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Create Customer",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"var jsonData = pm.response.json();\r",
-									"postman.setEnvironmentVariable(\"customerId\", jsonData.id);\r",
-									"postman.setEnvironmentVariable(\"firstName\", jsonData.firstName);\r",
-									"postman.setEnvironmentVariable(\"lastName\", jsonData.lastName);"
+									"pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"customerId\", pm.response.json().id);"
 								],
 								"type": "text/javascript"
 							}
@@ -79,12 +36,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers"
@@ -92,6 +47,95 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Get Customers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers?pageNumber=0&pageSize=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers"
+							],
+							"query": [
+								{
+									"key": "pageNumber",
+									"value": "0"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "sortBy",
+									"value": "firstName",
+									"disabled": true
+								},
+								{
+									"key": "sortDirection",
+									"value": "DESC",
+									"disabled": true
+								},
+								{
+									"key": "firstName",
+									"value": "Aoife",
+									"disabled": true
+								},
+								{
+									"key": "lastName",
+									"value": "Murphy",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Customer By Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				},
 				{
 					"name": "Update Customer",
@@ -108,12 +152,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -121,29 +163,29 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				},
 				{
 					"name": "Delete Customer",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"Joel\",\r\n    \"lastName\": \"Silva\",\r\n    \"birthday\": \"1981-01-19\"\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -151,7 +193,20 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+									"// back to a customer from data.sql, so the other folders still work",
+									"pm.collectionVariables.set(\"customerId\", 1);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				}
 			]
 		},
@@ -159,59 +214,14 @@
 			"name": "address",
 			"item": [
 				{
-					"name": "Get Addresses",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/addresses",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"{{customerId}}",
-								"addresses"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Address By Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/addresses/{{addressId}}",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"{{customerId}}",
-								"addresses",
-								"{{addressId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Create Address",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"var jsonData = pm.response.json();\r",
-									"postman.setEnvironmentVariable(\"addressId\", jsonData.id);"
+									"pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"addressId\", pm.response.json().id);"
 								],
 								"type": "text/javascript"
 							}
@@ -230,12 +240,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/addresses",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -245,6 +253,114 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Get Addresses",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses?pageNumber=0&pageSize=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}",
+								"addresses"
+							],
+							"query": [
+								{
+									"key": "pageNumber",
+									"value": "0"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "sortBy",
+									"value": "city",
+									"disabled": true
+								},
+								{
+									"key": "sortDirection",
+									"value": "DESC",
+									"disabled": true
+								},
+								{
+									"key": "street",
+									"value": "Bridge",
+									"disabled": true
+								},
+								{
+									"key": "city",
+									"value": "Cork",
+									"disabled": true
+								},
+								{
+									"key": "county",
+									"value": "County Cork",
+									"disabled": true
+								},
+								{
+									"key": "country",
+									"value": "Ireland",
+									"disabled": true
+								},
+								{
+									"key": "eircode",
+									"value": "N36RP84",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Address By Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses/{{addressId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}",
+								"addresses",
+								"{{addressId}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				},
 				{
 					"name": "Update Address",
@@ -261,12 +377,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/addresses/{{addressId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses/{{addressId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -276,29 +390,29 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				},
 				{
 					"name": "Delete Address",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"Joel\",\r\n    \"lastName\": \"Silva\",\r\n    \"birthday\": \"1981-01-19\"\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/addresses/{{addressId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses/{{addressId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -308,7 +422,18 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				}
 			]
 		},
@@ -316,75 +441,14 @@
 			"name": "email",
 			"item": [
 				{
-					"name": "Get Emails",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/emails",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"{{customerId}}",
-								"emails"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Email By Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/emails/{{emailId}}",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"{{customerId}}",
-								"emails",
-								"{{emailId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Create Email",
 					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"//var personalDomains = ['gmail.com','outlook.com','yahoo.com'];\r",
-									"var emailType = 'WORK' // 'WORK'\r",
-									"var personalDomains = ['vodafone.ie','guiness.ie','tesco.ie'];\r",
-									"const idx = pm.variables.replaceIn('{{$randomInt}}') % 3 + 1;\r",
-									"var domain = personalDomains[idx];\r",
-									"var email = postman.getEnvironmentVariable(\"firstName\").toLowerCase() + '.' + postman.getEnvironmentVariable(\"lastName\").toLowerCase() + '@' +  domain;\r",
-									"postman.setEnvironmentVariable(\"email\", email);\r",
-									"postman.setEnvironmentVariable(\"emailType\", emailType);"
-								],
-								"type": "text/javascript"
-							}
-						},
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"var jsonData = pm.response.json();\r",
-									"postman.setEnvironmentVariable(\"emailId\", jsonData.id);"
+									"pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"emailId\", pm.response.json().id);"
 								],
 								"type": "text/javascript"
 							}
@@ -395,7 +459,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"type\": \"{{emailType}}\",\r\n    \"email\": \"{{email}}\"\r\n}",
+							"raw": "{\n    \"type\": \"WORK\",\n    \"email\": \"{{$randomEmail}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -403,12 +467,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/emails",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/emails",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -420,26 +482,106 @@
 					"response": []
 				},
 				{
+					"name": "Get Emails",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/emails?pageNumber=0&pageSize=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}",
+								"emails"
+							],
+							"query": [
+								{
+									"key": "pageNumber",
+									"value": "0"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "sortBy",
+									"value": "email",
+									"disabled": true
+								},
+								{
+									"key": "sortDirection",
+									"value": "DESC",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "WORK",
+									"disabled": true
+								},
+								{
+									"key": "email",
+									"value": "aib",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Email By Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/emails/{{emailId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}",
+								"emails",
+								"{{emailId}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
 					"name": "Update Email",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"var workDomains = ['dunnesstores.com','ryanair.ie','medtronic.ie'];\r",
-									"const idx = pm.variables.replaceIn('{{$randomInt}}') % 3 + 1;\r",
-									"var domain = workDomains[idx];\r",
-									"var email = postman.getEnvironmentVariable(\"firstName\").toLowerCase() + '.' + postman.getEnvironmentVariable(\"lastName\").toLowerCase() + '@' +  domain;\r",
-									"postman.setEnvironmentVariable(\"email\", email);"
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
 								],
 								"type": "text/javascript"
 							}
@@ -450,7 +592,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"type\": \"WORK\",\r\n    \"email\": \"{{email}}\"\r\n}",
+							"raw": "{\n    \"type\": \"PERSONAL\",\n    \"email\": \"{{$randomEmail}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -458,12 +600,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/emails/{{emailId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/emails/{{emailId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -480,22 +620,11 @@
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"Joel\",\r\n    \"lastName\": \"Silva\",\r\n    \"birthday\": \"1981-01-19\"\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/emails/{{emailId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/emails/{{emailId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -505,7 +634,18 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				}
 			]
 		},
@@ -513,73 +653,14 @@
 			"name": "document",
 			"item": [
 				{
-					"name": "Get Documents",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/documents",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"{{customerId}}",
-								"documents"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Document By Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:9081/v1/customers/5/documents/12",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "9081",
-							"path": [
-								"v1",
-								"customers",
-								"5",
-								"documents",
-								"12"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Create Document",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"var jsonData = pm.response.json();\r",
-									"postman.setEnvironmentVariable(\"documentId\", jsonData.id);"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"var documentTypes = ['DRIVER_LICENSE','PPS','PASSPORT'];\r",
-									"const idx = pm.variables.replaceIn('{{$randomInt}}') % 2 + 1;\r",
-									"var documentType = documentTypes[idx];\r",
-									"postman.setEnvironmentVariable(\"documentType\", documentType);\r",
-									"var documentNumber = (pm.variables.replaceIn('{{$randomInt}}') % 98761 + 1) + '432' + pm.variables.replaceIn('{{$randomAlphaNumeric}}').toUpperCase() + pm.variables.replaceIn('{{$randomAlphaNumeric}}').toUpperCase() + pm.variables.replaceIn('{{$randomAlphaNumeric}}').toUpperCase();\r",
-									"postman.setEnvironmentVariable(\"documentNumber\", documentNumber);"
+									"pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"documentId\", pm.response.json().id);"
 								],
 								"type": "text/javascript"
 							}
@@ -590,7 +671,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"type\": \"{{documentType}}\",\r\n    \"documentNumber\": \"{{documentNumber}}\"\r\n}",
+							"raw": "{\n    \"type\": \"PASSPORT\",\n    \"documentNumber\": \"{{$randomBankAccount}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -598,12 +679,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/documents",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/documents",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -615,13 +694,106 @@
 					"response": []
 				},
 				{
+					"name": "Get Documents",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/documents?pageNumber=0&pageSize=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}",
+								"documents"
+							],
+							"query": [
+								{
+									"key": "pageNumber",
+									"value": "0"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "sortBy",
+									"value": "documentNumber",
+									"disabled": true
+								},
+								{
+									"key": "sortDirection",
+									"value": "DESC",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "PPS",
+									"disabled": true
+								},
+								{
+									"key": "documentNumber",
+									"value": "48378IA",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Document By Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/documents/{{documentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"customers",
+								"{{customerId}}",
+								"documents",
+								"{{documentId}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
 					"name": "Update Document",
 					"request": {
 						"method": "PUT",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"type\": \"DRIVER_LICENSE\",\r\n    \"documentNumber\": \"783676113BR\"\r\n}",
+							"raw": "{\n    \"type\": \"DRIVER_LICENSE\",\n    \"documentNumber\": \"783676113BR\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -629,12 +801,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/documents/{{documentId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/documents/{{documentId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -644,29 +814,29 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				},
 				{
 					"name": "Delete Document",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"Joel\",\r\n    \"lastName\": \"Silva\",\r\n    \"birthday\": \"1981-01-19\"\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:9081/v1/customers/{{customerId}}/documents/{{documentId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/v1/customers/{{customerId}}/documents/{{documentId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9081",
 							"path": [
 								"v1",
 								"customers",
@@ -676,9 +846,42 @@
 							]
 						}
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
 				}
 			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:9081"
+		},
+		{
+			"key": "customerId",
+			"value": "1"
+		},
+		{
+			"key": "addressId",
+			"value": "1"
+		},
+		{
+			"key": "emailId",
+			"value": "1"
+		},
+		{
+			"key": "documentId",
+			"value": "1"
 		}
 	]
 }

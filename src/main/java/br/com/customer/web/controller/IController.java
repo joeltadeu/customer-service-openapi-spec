@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IController{
     default URI getURI(Long id) {
-        return ServletUriComponentsBuilder.fromCurrentServletMapping().path("/{id}").build()
+        return ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").build()
                 .expand(id).toUri();
     }
 }

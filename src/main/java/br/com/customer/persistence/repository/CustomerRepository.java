@@ -7,11 +7,10 @@ import br.com.customer.persistence.entity.Customer;
 import br.com.customer.web.exception.DataNotFoundException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -20,8 +19,14 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Log4j2
 public class CustomerRepository implements IRepository {
+
+  private static final Map<String, String> SORT_COLUMNS =
+      Map.of(
+          "id", "c.id",
+          "firstName", "c.first_name",
+          "lastName", "c.last_name",
+          "birthday", "c.birthday");
 
   private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
@@ -67,16 +72,12 @@ public class CustomerRepository implements IRepository {
     MapSqlParameterSource namedParameters = new MapSqlParameterSource();
 
     addConditions(query, namedParameters, filter);
+    addSorting(query, SORT_COLUMNS, filter.getSortBy(), filter.getSortDirection());
     addPagination(
         query, filter.getPageSize(), (long) filter.getPageSize() * filter.getPageNumber());
 
-    try {
-      return namedParameterJdbcTemplate.query(
-          query.toString(), namedParameters, CustomerRepository::mapRow);
-    } catch (Exception e) {
-      log.error(e);
-      return Collections.emptyList();
-    }
+    return namedParameterJdbcTemplate.query(
+        query.toString(), namedParameters, CustomerRepository::mapRow);
   }
 
   public int findAllCount(CustomerFilter filter) {

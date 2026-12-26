@@ -1,32 +1,68 @@
 ![Java](https://img.shields.io/badge/Java-25-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.6-brightgreen)
-![Karate](https://img.shields.io/badge/Karate-2.0.0-blue)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen)
+![Karate](https://img.shields.io/badge/Karate-2.1.5-blue)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 # Customer Service
 
-A customer management microservice built with Java 25 and Spring Boot 4, using a contract-first approach driven by an OpenAPI specification.
+A customer management microservice built with Java 25 and Spring Boot 4, using an API-first approach driven by an OpenAPI specification.
 
 ## 📋 Overview
 
-The primary goal of this project is to study and understand how to build a RESTful microservice using a **contract-first** approach with the [OpenAPI Generator Maven Plugin](https://github.com/OpenAPITools/openapi-generator). The API contract is defined in `src/main/resources/static/openapi.yaml`, and both the model classes and controller interfaces are generated automatically at build time — the implementation only needs to fulfil the generated interface.
+The primary goal of this project is to study and understand how to build a RESTful microservice **API-first**: the contract is written before the code, in [openapi.yaml](src/main/resources/static/openapi.yaml), and the [OpenAPI Generator Maven Plugin](https://github.com/OpenAPITools/openapi-generator) turns it into the models and controller interfaces at build time. The code only implements the generated interfaces.
 
 Key Technical Features:
 
-- **Contract-First API**: Models and controller interfaces are auto-generated from `openapi.yaml` using the OpenAPI Generator Maven Plugin.
-- **Database**: Customer data is persisted in [MySQL 8](https://dev.mysql.com/doc/refman/8.0/en/) using Spring Data JDBC. Schema and seed scripts are applied automatically on startup from `src/main/resources`.
-- **API Documentation**: Interactive documentation is provided via [springdoc-openapi](https://springdoc.org/) (Swagger UI), pointing directly at the OpenAPI spec file.
-- **API Testing**: End-to-end API tests are written with [Karate 2.0](https://github.com/karatelabs/karate), running against a live Spring Boot context spun up by JUnit 5.
+- **API-first**: `openapi.yaml` is the single source of truth. When an operation is added or its parameters change there, the code stops compiling until the controllers follow the contract.
+- **Database**: Customer data is persisted in [MySQL 9.7 LTS](https://dev.mysql.com/doc/refman/9.7/en/) using Spring JDBC. The schema and the sample data are recreated on every startup.
+- **API Documentation**: Swagger UI, provided by [springdoc-openapi](https://springdoc.org/), shows the same `openapi.yaml`.
+- **API Testing**: End-to-end API tests are written with [Karate](https://github.com/karatelabs/karate), against a live Spring Boot context.
 
 ---
 
 ## 🏗️ Architecture
 
+### API-first: from the contract to the controllers
+
+```mermaid
+flowchart TB
+    yaml["📄 openapi.yaml<br/>API contract, written first"]
+
+    subgraph build["Build time (mvnw generate-sources)"]
+        generator["OpenAPI Generator<br/>Maven Plugin"]
+        api["Generated interfaces<br/>CustomerControllerApi, AddressControllerApi,<br/>EmailControllerApi, DocumentControllerApi"]
+        model["Generated models<br/>requests, responses and filters"]
+        generator --> api
+        generator --> model
+    end
+
+    subgraph run["Run time (code in src/main/java)"]
+        controller["Controllers"]
+        service["Services"]
+        repository["Repositories"]
+        controller --> service --> repository
+    end
+
+    client(["API client"]) -->|"HTTP /v1/customers"| controller
+    yaml --> generator
+    api -.->|implemented by| controller
+    model -.->|used by| controller
+    model -.->|filters used by| service
+    yaml -->|served as is| swagger["Swagger UI"]
+    repository --> mysql[("MySQL")]
+```
+
+To change the API:
+
+1. Edit `src/main/resources/static/openapi.yaml`.
+2. Run `./mvnw compile`. The code in `target/generated-sources/openapi` is generated again; never edit it by hand.
+3. Implement what changed in the controllers in `br.com.customer.web.controller`.
+
 ### Entity Relationship Diagram
 
 ![Alt text](_assets/der/customer-service.png?raw=true "Customer Service DER")
 
-A `Customer` is the aggregate root. Each customer can have multiple `Address`, `Email`, and `Document` records. All child entities are linked via `customer_id` and cascade-deleted when the customer is removed.
+A `Customer` is the aggregate root. Each customer can have multiple `Address`, `Email`, and `Document` records, linked by `customer_id`. Deleting a customer also deletes them, in the same transaction.
 
 > :information_source: Database scripts are in `src/main/resources`:
 
@@ -39,371 +75,80 @@ A `Customer` is the aggregate root. Each customer can have multiple `Address`, `
 
 ## 🛠️ Technology Stack
 
-- **Language**: Java 25
-- **Framework**: Spring Boot 4.0.6
-- **Data**: Spring Data JDBC, MySQL 8
-- **API Contract**: OpenAPI Generator Maven Plugin 7.22.0
-- **API Documentation**: springdoc-openapi 3.0.3 (Swagger UI)
-- **API Testing**: Karate 2.0.0 (JUnit 5)
-- **Validation**: Hibernate Validator 9, Jakarta Bean Validation 4
-- **Infrastructure**: Docker, Docker Compose (Spring Boot Docker Compose integration)
+- **Language**: Java 25 (LTS)
+- **Framework**: Spring Boot 4.2.1
+- **Data**: Spring JDBC, MySQL 9.7 LTS
+- **API Contract**: OpenAPI 3.0, OpenAPI Generator Maven Plugin 7.29.0
+- **API Documentation**: springdoc-openapi 3.3.1 (Swagger UI)
+- **Validation**: Jakarta Bean Validation (Hibernate Validator)
+- **Tests**: JUnit 6, Mockito, Karate 2.1.5, JaCoCo
+- **Infrastructure**: Docker, Docker Compose
 
 ---
 
-## 📚 API Endpoints
-
-### Customer
-
-#### Retrieve Customer by Id
-
-- **Endpoint:** `GET /v1/customers/{id}`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1'
-```
-
-Response example `200 OK`:
-```json
-{
-  "id": 1,
-  "firstName": "Aoife",
-  "lastName": "Murphy",
-  "birthday": "1980-12-13",
-  "addresses": [
-    { "id": 1, "street": "6 Bridge St.", "eircode": "N36RP84", "city": "Cork", "county": "County Cork", "country": "Ireland" }
-  ],
-  "emails": [
-    { "id": 1, "type": "WORK", "email": "aoife.murphy@aib.ie" },
-    { "id": 2, "type": "PERSONAL", "email": "aoife.murphy@gmail.com" }
-  ],
-  "documents": [
-    { "id": 1, "type": "PPS", "documentNumber": "48378IA" },
-    { "id": 2, "type": "PASSPORT", "documentNumber": "FA3891IU" }
-  ]
-}
-```
-
-| Status | Description |
-|--------|-------------|
-| `200 OK` | Customer found |
-| `404 Not Found` | No customer for the given id |
-
----
-
-#### Retrieve Customers List
-
-- **Endpoint:** `GET /v1/customers`
-
-| Parameter | Description | Example |
-|-----------|-------------|---------|
-| `pageNumber` | Page number (zero-based) | `0` |
-| `pageSize` | Records per page | `10` |
-| `firstName` | Filter by first name | `Aoife` |
-| `lastName` | Filter by last name | `Murphy` |
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers?pageSize=10&pageNumber=0&firstName=Aoife&lastName=Murphy'
-```
-
-Response example `200 OK`:
-```json
-{
-  "totalElements": 1,
-  "totalPages": 1,
-  "size": 10,
-  "content": [
-    { "id": 1, "firstName": "Aoife", "lastName": "Murphy", "birthday": "1980-12-13" }
-  ],
-  "number": 0,
-  "first": true,
-  "last": true,
-  "empty": false
-}
-```
-
----
-
-#### Create Customer
-
-- **Endpoint:** `POST /v1/customers`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers' \
---header 'Content-Type: application/json' \
---data '{
-    "firstName": "Irwin",
-    "lastName": "Streich",
-    "birthday": "1977-09-23"
-}'
-```
-
-Response example `201 Created`:
-```json
-{ "id": 5, "firstName": "Irwin", "lastName": "Streich", "birthday": "1977-09-23" }
-```
-
----
-
-#### Update Customer
-
-- **Endpoint:** `PUT /v1/customers/{id}`
-
-Request example:
-```bash
-curl --location --request PUT 'http://localhost:9081/v1/customers/1' \
---header 'Content-Type: application/json' \
---data '{
-    "firstName": "Irwin",
-    "lastName": "Streich",
-    "birthday": "1980-05-12"
-}'
-```
-
-| Status | Description |
-|--------|-------------|
-| `200 OK` | Customer updated |
-| `404 Not Found` | No customer for the given id |
+## 📚 API List
 
----
+The service answers at `http://localhost:9081`. Request and response examples are in [Swagger UI](#swagger-ui) and in the [Postman collection](#postman-collection).
 
-#### Delete Customer
+### 👤 Customer
 
-- **Endpoint:** `DELETE /v1/customers/{id}`
-
-Request example:
-```bash
-curl --location --request DELETE 'http://localhost:9081/v1/customers/1'
-```
+| Method | Endpoint           | Description                        |
+|--------|--------------------|------------------------------------|
+| POST   | /v1/customers      | Create a customer                  |
+| GET    | /v1/customers      | List customers (paged)             |
+| GET    | /v1/customers/{id} | Get a customer by ID               |
+| PUT    | /v1/customers/{id} | Update a customer                  |
+| DELETE | /v1/customers/{id} | Delete a customer and all its data |
 
-| Status | Description |
-|--------|-------------|
-| `204 No Content` | Customer deleted |
-| `404 Not Found` | No customer for the given id |
+List filters: `firstName`, `lastName`
 
----
+### 🏠 Address
 
-### Address
+| Method | Endpoint                                  | Description            |
+|--------|-------------------------------------------|------------------------|
+| POST   | /v1/customers/{customerId}/addresses      | Create an address      |
+| GET    | /v1/customers/{customerId}/addresses      | List addresses (paged) |
+| GET    | /v1/customers/{customerId}/addresses/{id} | Get an address by ID   |
+| PUT    | /v1/customers/{customerId}/addresses/{id} | Update an address      |
+| DELETE | /v1/customers/{customerId}/addresses/{id} | Delete an address      |
 
-#### Retrieve Address by Id
+List filters: `street`, `city`, `county`, `country`, `eircode`
 
-- **Endpoint:** `GET /v1/customers/{customerId}/addresses/{id}`
+### 📧 Email
 
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1/addresses/1'
-```
+| Method | Endpoint                               | Description         |
+|--------|----------------------------------------|---------------------|
+| POST   | /v1/customers/{customerId}/emails      | Create an email     |
+| GET    | /v1/customers/{customerId}/emails      | List emails (paged) |
+| GET    | /v1/customers/{customerId}/emails/{id} | Get an email by ID  |
+| PUT    | /v1/customers/{customerId}/emails/{id} | Update an email     |
+| DELETE | /v1/customers/{customerId}/emails/{id} | Delete an email     |
 
-Response example `200 OK`:
-```json
-{ "id": 1, "street": "6 Bridge St.", "eircode": "N36RP84", "city": "Cork", "county": "County Cork", "country": "Ireland" }
-```
+List filters: `type` (`WORK`, `PERSONAL`), `email`
 
----
+### 🪪 Document
 
-#### Retrieve Addresses List by Customer Id
+| Method | Endpoint                                  | Description            |
+|--------|-------------------------------------------|------------------------|
+| POST   | /v1/customers/{customerId}/documents      | Create a document      |
+| GET    | /v1/customers/{customerId}/documents      | List documents (paged) |
+| GET    | /v1/customers/{customerId}/documents/{id} | Get a document by ID   |
+| PUT    | /v1/customers/{customerId}/documents/{id} | Update a document      |
+| DELETE | /v1/customers/{customerId}/documents/{id} | Delete a document      |
 
-- **Endpoint:** `GET /v1/customers/{customerId}/addresses`
+List filters: `type` (`DRIVER_LICENSE`, `PASSPORT`, `PPS`), `documentNumber`
 
-| Parameter | Description | Example |
-|-----------|-------------|---------|
-| `pageNumber` | Page number | `0` |
-| `pageSize` | Records per page | `10` |
-| `street` | Filter by street | `Bridge` |
-| `city` | Filter by city | `Cork` |
-| `county` | Filter by county | `County Cork` |
-| `country` | Filter by country | `Ireland` |
-| `eircode` | Filter by eircode | `N36RP84` |
+Every list also accepts `pageNumber` (starts at 0), `pageSize` (default 10), `sortBy` (any field of the resource itself, default `id`) and `sortDirection` (`ASC` or `DESC`, default `ASC`).
 
----
+### Error responses
 
-#### Create Address
+All errors have the same JSON body, built by `ControllerExceptionHandler`.
 
-- **Endpoint:** `POST /v1/customers/{customerId}/addresses`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1/addresses' \
---header 'Content-Type: application/json' \
---data '{
-    "street": "Hammes Highway",
-    "complement": "103",
-    "eircode": "N21RP11",
-    "city": "Mosciskifort",
-    "county": "Roscommon",
-    "country": "Ireland"
-}'
-```
-
-Response example `201 Created`:
-```json
-{ "id": 5, "street": "Hammes Highway", "complement": "103", "eircode": "N21RP11", "city": "Mosciskifort", "county": "Roscommon", "country": "Ireland" }
-```
-
----
-
-#### Update Address
-
-- **Endpoint:** `PUT /v1/customers/{customerId}/addresses/{id}`
-
-Request example:
-```bash
-curl --location --request PUT 'http://localhost:9081/v1/customers/1/addresses/1' \
---header 'Content-Type: application/json' \
---data '{
-    "street": "Hammes Highway",
-    "complement": "105",
-    "eircode": "N21RP11",
-    "city": "Dublin",
-    "county": "Co. Dublin",
-    "country": "Ireland"
-}'
-```
-
----
-
-#### Delete Address
-
-- **Endpoint:** `DELETE /v1/customers/{customerId}/addresses/{id}`
-
-Request example:
-```bash
-curl --location --request DELETE 'http://localhost:9081/v1/customers/1/addresses/1'
-```
-
----
-
-### Email
-
-#### Retrieve Email by Id
-
-- **Endpoint:** `GET /v1/customers/{customerId}/emails/{id}`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1/emails/1'
-```
-
-Response example `200 OK`:
-```json
-{ "id": 1, "type": "WORK", "email": "aoife.murphy@aib.ie" }
-```
-
----
-
-#### Create Email
-
-- **Endpoint:** `POST /v1/customers/{customerId}/emails`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1/emails' \
---header 'Content-Type: application/json' \
---data '{
-    "type": "WORK",
-    "email": "aoife.murphy@guiness.ie"
-}'
-```
-
-Response example `201 Created`:
-```json
-{ "id": 10, "type": "WORK", "email": "aoife.murphy@guiness.ie" }
-```
-
----
-
-#### Update Email
-
-- **Endpoint:** `PUT /v1/customers/{customerId}/emails/{id}`
-
-Request example:
-```bash
-curl --location --request PUT 'http://localhost:9081/v1/customers/1/emails/1' \
---header 'Content-Type: application/json' \
---data '{
-    "type": "PERSONAL",
-    "email": "aoife.murphy@hotmail.com"
-}'
-```
-
----
-
-#### Delete Email
-
-- **Endpoint:** `DELETE /v1/customers/{customerId}/emails/{id}`
-
-Request example:
-```bash
-curl --location --request DELETE 'http://localhost:9081/v1/customers/1/emails/1'
-```
-
----
-
-### Document
-
-#### Retrieve Document by Id
-
-- **Endpoint:** `GET /v1/customers/{customerId}/documents/{id}`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1/documents/1'
-```
-
-Response example `200 OK`:
-```json
-{ "id": 1, "type": "PASSPORT", "documentNumber": "FU129837" }
-```
-
----
-
-#### Create Document
-
-- **Endpoint:** `POST /v1/customers/{customerId}/documents`
-
-Request example:
-```bash
-curl --location 'http://localhost:9081/v1/customers/1/documents' \
---header 'Content-Type: application/json' \
---data '{
-    "type": "PPS",
-    "documentNumber": "46751M"
-}'
-```
-
-Response example `201 Created`:
-```json
-{ "id": 10, "type": "PPS", "documentNumber": "46751M" }
-```
-
----
-
-#### Update Document
-
-- **Endpoint:** `PUT /v1/customers/{customerId}/documents/{id}`
-
-Request example:
-```bash
-curl --location --request PUT 'http://localhost:9081/v1/customers/1/documents/1' \
---header 'Content-Type: application/json' \
---data '{
-    "type": "PASSPORT",
-    "documentNumber": "FU4673761"
-}'
-```
-
----
-
-#### Delete Document
-
-- **Endpoint:** `DELETE /v1/customers/{customerId}/documents/{id}`
-
-Request example:
-```bash
-curl --location --request DELETE 'http://localhost:9081/v1/customers/1/documents/1'
-```
+| Status | When                                                                              |
+|--------|-----------------------------------------------------------------------------------|
+| 400    | The request is invalid; `attributes` lists the fields that failed validation      |
+| 404    | The URL or the record does not exist, or it belongs to another customer           |
+| 500    | Unexpected error                                                                  |
 
 ---
 
@@ -414,48 +159,51 @@ curl --location --request DELETE 'http://localhost:9081/v1/customers/1/documents
 Once the service is running, access the interactive API documentation at:
 
 - **Swagger UI:** [http://localhost:9081/swagger-ui/index.html](http://localhost:9081/swagger-ui/index.html)
-
+- **OpenAPI contract:** [http://localhost:9081/openapi.yaml](http://localhost:9081/openapi.yaml)
 
 ![Alt text](_assets/open-api/open-api-documentation.png?raw=true "Swagger UI")
+
+### Actuator
+
+- **Health:** [http://localhost:9081/actuator/health](http://localhost:9081/actuator/health)
+- **Prometheus metrics:** [http://localhost:9081/actuator/prometheus](http://localhost:9081/actuator/prometheus)
 
 ### Postman Collection
 
 A Postman collection is provided to test all APIs:
 
-> :information_source: Location: [`_assets/postman/customer-service.postman_collection.json`](_assets/postman/customer-service.postman_collection.json)
+- Location: [`_assets/postman/customer-service.postman_collection.json`](_assets/postman/customer-service.postman_collection.json)
+- It needs no environment: the server address is the `baseUrl` collection variable. Each create request stores the new ID for the requests after it, so the whole collection can run in order.
 
 ---
 
 ## 🧪 Tests
 
-### Unit Tests
-
-Execute unit tests (service and controller layers, no Spring context loaded):
+Run every test and the coverage check. Docker must be running: the tests that need a database start the MySQL service of `compose.yaml` by themselves.
 
 ```bash
-mvn test
+./mvnw verify
 ```
+
+> :warning: The tests recreate the tables of that MySQL, so stop the application before you run them.
+
+### Unit Tests
+
+| Tests                            | What they check                                                 | Database |
+|----------------------------------|-----------------------------------------------------------------|----------|
+| `*ServiceTest`                   | Business logic, with mocked repositories                        | No       |
+| `*ControllerTest`                | Routes, status codes and JSON, with mocked services             | No       |
+| `ControllerExceptionHandlerTest` | The status and body of each error                               | No       |
+| `RepositoryTest`                 | The SQL queries and list filters                                | MySQL    |
+
+[JaCoCo](https://www.jacoco.org/jacoco/) fails the build when the tests cover less than 80% of the lines. Generated code is not counted. The report is in `target/site/jacoco/index.html`.
 
 ### Karate API Tests
 
-Karate tests spin up a live Spring Boot context on a random port and run end-to-end API scenarios. They are organised as follows:
-
-| File | Purpose |
-|------|---------|
-| `CustomerSteps.feature` | Reusable step definitions for Customer CRUD |
-| `AddressSteps.feature` | Reusable step definitions for Address CRUD |
-| `EmailSteps.feature` | Reusable step definitions for Email CRUD |
-| `DocumentSteps.feature` | Reusable step definitions for Document CRUD |
-| `SavingCustomerTest.feature` | Customer create / update / get / delete scenarios |
-| `SavingAddressTest.feature` | Address create / update / get / delete scenarios |
-| `SavingEmailTest.feature` | Email create / update / get / delete scenarios |
-| `SavingDocumentTest.feature` | Document create / update / get / delete scenarios |
-| `Actuator.feature` | Spring Boot Actuator health check |
-
-Execute the Karate tests:
+Karate tests start the application on a random port and run end-to-end API scenarios. `*Steps.feature` files hold the reusable steps, and `Saving*Test.feature` files hold the create, update, get, list and delete scenarios of each resource. `Actuator.feature` checks that Actuator is available.
 
 ```bash
-mvn test -Dkarate.env=local -Dtest=br.com.customer.karate.KarateTestRunner
+./mvnw test -Dtest=KarateTestRunner
 ```
 
 Results are generated in the `target/karate-reports/` folder.
@@ -468,59 +216,26 @@ Results are generated in the `target/karate-reports/` folder.
 
 ## 🚀 Build & Run
 
-### Build
+You need JDK 25 or later and Docker. Maven is downloaded by the wrapper (`mvnw`, or `mvnw.cmd` on Windows).
+
+### Running locally
 
 ```bash
-mvn clean package
+./mvnw spring-boot:run
 ```
 
-### Running Locally
+Spring Boot's Docker Compose support starts the MySQL service of [compose.yaml](compose.yaml) and connects to it. MySQL is published on port **3307** (database `customers`, user `customeruser`, password `customerpassword`), and the service starts on port **9081**.
 
-Ensure MySQL is running and accessible at `localhost:3306` (database: `customer_cascade`, user: `root`, password: `root`), then:
+### Running everything in Docker
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw clean package
+docker compose --profile app up --build
 ```
 
-The service starts on port **9081**.
+The [Dockerfile](Dockerfile) uses a [Distroless](https://github.com/GoogleContainerTools/distroless) Java 25 image: it holds only the JRE and the application, with no shell or package manager, and runs as a non-root user. To use another database, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
 
-### Running with Docker
-
-Build the image:
-```bash
-docker build -f Dockerfile -t customer-openapi-service:1.0.0 .
-```
-
-### Running as a Container
-
-The service includes a **Dockerfile** to build a lightweight, secure container image using [Distroless](https://github.com/GoogleContainerTools/distroless). The Distroless image contains only the JRE and the application itself — no shell, no package manager, and a significantly smaller attack surface.
-
-```dockerfile
-FROM gcr.io/distroless/java25-debian13
-
-COPY target/customer-openapi-service.jar app.jar
-
-EXPOSE 8081
-
-ENV SPRING_PROFILES_ACTIVE=local
-
-ENTRYPOINT ["java", "-jar", "/app.jar"]
-```
-
-Build and run the container image:
-
-```bash
-# Build the image
-docker build -t customer-openapi-service .
-
-# Run the container (requires Redis to be running and reachable)
-docker run -e SPRING_PROFILES_ACTIVE=local -p 9081:9081 customer-openapi-service
-```
-
-### Running with Docker Compose
-
-Spring Boot's Docker Compose integration (`spring-boot-docker-compose`) will automatically start the required services defined in `docker-compose.yml` when the application boots.
-
+---
 
 ## 📄 License
 

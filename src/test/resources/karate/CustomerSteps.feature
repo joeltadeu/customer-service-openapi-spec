@@ -44,7 +44,6 @@ Feature: Customer Step Definitions
   @ignore
   Scenario: Get Customer By Id Not Found
     Given url customer_url + '/' + id
-    And header Authorization = authHeader
     When method GET
     Then status 404
     And match response == '#notnull'

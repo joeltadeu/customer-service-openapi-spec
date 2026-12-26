@@ -1,9 +1,7 @@
-FROM gcr.io/distroless/java25-debian13
+FROM gcr.io/distroless/java25-debian13:nonroot
 
 COPY target/customer-openapi-service.jar app.jar
 
 EXPOSE 9081
 
-ENV SPRING_PROFILES_ACTIVE=local
-
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
