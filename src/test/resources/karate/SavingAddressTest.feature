@@ -1,4 +1,4 @@
-Feature: Address - Create, Update, Get by Id, Delete
+Feature: Address - Create, Update, Get by Id, Get All, Delete
 
   @CreatingAddress
   Scenario: Creating an Address
@@ -44,4 +44,23 @@ Feature: Address - Create, Update, Get by Id, Delete
     * def addressId = addressResponse.response.id
     * call read('AddressSteps.feature@DeleteAddress') ({ customerId: customerId, addressId: addressId })
     * call read('AddressSteps.feature@GetAddressByIdNotFound') ({ customerId: customerId, addressId: addressId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
+
+  @ListingAddresses
+  Scenario: Listing Addresses with a filter
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def addressResponse = call read('AddressSteps.feature@CreateAddress') ({ customerId: customerId, street: 'Tamarisk, Piperstown Road', complement: '110', city: 'Dublin', county: 'County Dublin', country: 'Ireland', eircode: 'D24EHN2' })
+    * def addresssUrl = customerServiceUrl + uri.customer + '/' + customerId + uri.address
+    Given url addresssUrl
+    And param city = 'Dublin'
+    When method GET
+    Then status 200
+    And match response.totalElements == 1
+    And match response.content[0].id == addressResponse.response.id
+    Given url addresssUrl
+    And param city = 'Cork'
+    When method GET
+    Then status 200
+    And match response.totalElements == 0
     * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })

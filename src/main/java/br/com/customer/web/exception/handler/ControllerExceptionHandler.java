@@ -9,11 +9,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 import jakarta.validation.ConstraintDeclarationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,9 +23,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
+@Slf4j
 public class ControllerExceptionHandler {
 
 	private static final String VALIDATION_EXCEPTION_MSG = "Validation Exception";
+	private static final String UNEXPECTED_ERROR_MSG = "An error occurred while processing your request";
 
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	@ResponseBody
@@ -68,7 +72,15 @@ public class ControllerExceptionHandler {
 	@ExceptionHandler(Exception.class)
 	@ResponseBody
 	public ResponseEntity<ExceptionResponse> exception(Exception e) {
-		ExceptionResponse err = new ExceptionResponse(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+		// Spring's own exceptions carry their status, such as 404 for an unknown URL
+		if (e instanceof ErrorResponse response) {
+			HttpStatus status = HttpStatus.valueOf(response.getStatusCode().value());
+			return ResponseEntity.status(status)
+					.headers(response.getHeaders())
+					.body(new ExceptionResponse(status, e.getMessage()));
+		}
+		log.error("Unexpected error", e);
+		ExceptionResponse err = new ExceptionResponse(HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR_MSG);
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 				.body(err);
 	}

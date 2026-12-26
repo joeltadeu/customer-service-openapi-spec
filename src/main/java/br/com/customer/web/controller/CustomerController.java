@@ -7,19 +7,20 @@ import br.com.customer.openapi.model.CustomerResponse;
 import br.com.customer.openapi.model.PageCustomerResponse;
 import br.com.customer.persistence.entity.Customer;
 import br.com.customer.service.CustomerService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequiredArgsConstructor
 public class CustomerController implements CustomerControllerApi, IController {
   private final CustomerService service;
-  private final ObjectMapper objectMapper;
+  @Qualifier("modelMapper") private final ObjectMapper objectMapper;
 
   @Override
   public ResponseEntity<CustomerResponse> createCustomer(CustomerRequest request) {

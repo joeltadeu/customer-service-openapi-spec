@@ -1,0 +1,6 @@
+# Tests that need a database use the MySQL service of compose.yaml
+spring:
+  docker:
+    compose:
+      skip:
+        in-tests: false

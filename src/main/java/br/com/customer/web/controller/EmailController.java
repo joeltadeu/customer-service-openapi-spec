@@ -4,19 +4,20 @@ import br.com.customer.openapi.api.EmailControllerApi;
 import br.com.customer.openapi.model.*;
 import br.com.customer.persistence.entity.Email;
 import br.com.customer.service.EmailService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequiredArgsConstructor
 public class EmailController implements EmailControllerApi, IController {
   private final EmailService service;
-  private final ObjectMapper objectMapper;
+  @Qualifier("modelMapper") private final ObjectMapper objectMapper;
 
   @Override
   public ResponseEntity<EmailResponse> createEmail(Long customerId, EmailRequest request) {

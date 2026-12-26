@@ -1,4 +1,4 @@
-Feature: Email - Create, Update, Get by Id, Delete
+Feature: Email - Create, Update, Get by Id, Get All, Delete
 
   @CreatingEmail
   Scenario: Creating an Email
@@ -43,4 +43,23 @@ Feature: Email - Create, Update, Get by Id, Delete
     * def emailId = emailResponse.response.id
     * call read('EmailSteps.feature@DeleteEmail') ({ customerId: customerId, emailId: emailId })
     * call read('EmailSteps.feature@GetEmailByIdNotFound') ({ customerId: customerId, emailId: emailId })
+    * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })
+
+  @ListingEmails
+  Scenario: Listing Emails with a filter
+    * def customerResponse = call read('CustomerSteps.feature@CreateCustomer')
+    * def customerId = customerResponse.response.id
+    * def emailResponse = call read('EmailSteps.feature@CreateEmail') ({ customerId: customerId, type: 'WORK', email: 'jonh.coireall@tesco.ie' })
+    * def emailsUrl = customerServiceUrl + uri.customer + '/' + customerId + uri.email
+    Given url emailsUrl
+    And param type = 'WORK'
+    When method GET
+    Then status 200
+    And match response.totalElements == 1
+    And match response.content[0].id == emailResponse.response.id
+    Given url emailsUrl
+    And param type = 'PERSONAL'
+    When method GET
+    Then status 200
+    And match response.totalElements == 0
     * call read('CustomerSteps.feature@DeleteCustomer') ({ id: customerId })

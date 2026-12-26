@@ -5,39 +5,30 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.customer.Application;
 import br.com.customer.config.MapperConfig;
 import br.com.customer.openapi.model.CustomerFilter;
 import br.com.customer.persistence.entity.Customer;
 import br.com.customer.service.CustomerService;
 import br.com.customer.web.exception.DataNotFoundException;
 import java.time.LocalDate;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest(webEnvironment = WebEnvironment.MOCK, classes = {Application.class, MapperConfig.class})
+@WebMvcTest(CustomerController.class)
+@Import(MapperConfig.class)
 public class CustomerControllerTest {
 
-  @Autowired private WebApplicationContext wac;
+  @Autowired private MockMvc mockMvc;
 
   @MockitoBean private CustomerService customerServiceMock;
-
-  private MockMvc mockMvc;
-
-  @BeforeEach
-  void setUp() {
-    mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
-  }
 
   @Test
   public void createCustomer_shouldCreate() throws Exception {
@@ -54,6 +45,7 @@ public class CustomerControllerTest {
     mockMvc
         .perform(post("/v1/customers").contentType(APPLICATION_JSON).content(requestJson))
         .andExpect(status().is(201))
+        .andExpect(header().string("Location", "http://localhost/v1/customers/1"))
         .andExpect(jsonPath("id").value(customerId));
 
     verify(customerServiceMock, times(1)).create(any(Customer.class));
