@@ -22,35 +22,11 @@ Key Technical Features:
 
 ## 🏗️ Architecture
 
+The sources of the diagrams are in [`_assets/diagrams`](_assets/diagrams). Open them with [draw.io](https://app.diagrams.net/), and export the PNG to `_assets/images` after a change.
+
 ### API-first: from the contract to the controllers
 
-```mermaid
-flowchart TB
-    yaml["📄 openapi.yaml<br/>API contract, written first"]
-
-    subgraph build["Build time (mvnw generate-sources)"]
-        generator["OpenAPI Generator<br/>Maven Plugin"]
-        api["Generated interfaces<br/>CustomerControllerApi, AddressControllerApi,<br/>EmailControllerApi, DocumentControllerApi"]
-        model["Generated models<br/>requests, responses and filters"]
-        generator --> api
-        generator --> model
-    end
-
-    subgraph run["Run time (code in src/main/java)"]
-        controller["Controllers"]
-        service["Services"]
-        repository["Repositories"]
-        controller --> service --> repository
-    end
-
-    client(["API client"]) -->|"HTTP /v1/customers"| controller
-    yaml --> generator
-    api -.->|implemented by| controller
-    model -.->|used by| controller
-    model -.->|filters used by| service
-    yaml -->|served as is| swagger["Swagger UI"]
-    repository --> mysql[("MySQL")]
-```
+![API-first architecture](_assets/images/api-first.png)
 
 The Maven plugin generates two packages:
 
@@ -77,7 +53,7 @@ Addresses, emails and documents always belong to a customer, so `customerId` is 
 
 ### Entity Relationship Diagram
 
-![Alt text](_assets/der/customer-service.png?raw=true "Customer Service DER")
+![Database](_assets/images/database.png)
 
 A `Customer` is the aggregate root. Each customer can have multiple `Address`, `Email`, and `Document` records, linked by `customer_id`. Deleting a customer also deletes them, in the same transaction.
 
