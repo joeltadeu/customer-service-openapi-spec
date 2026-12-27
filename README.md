@@ -85,49 +85,49 @@ The service answers at `http://localhost:9081`. Request and response examples ar
 
 ### 👤 Customer
 
-| Method | Endpoint           | Description                        |
-|--------|--------------------|------------------------------------|
-| POST   | /v1/customers      | Create a customer                  |
-| GET    | /v1/customers      | List customers (paged)             |
-| GET    | /v1/customers/{id} | Get a customer by ID               |
-| PUT    | /v1/customers/{id} | Update a customer                  |
-| DELETE | /v1/customers/{id} | Delete a customer and all its data |
+| Method                                             | Endpoint           | Description                        |
+|----------------------------------------------------|--------------------|------------------------------------|
+| ![POST](https://img.shields.io/badge/POST-green)   | /v1/customers      | Create a customer                  |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers      | List customers (paged)             |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{id} | Get a customer by ID               |
+| ![PUT](https://img.shields.io/badge/PUT-orange)    | /v1/customers/{id} | Update a customer                  |
+| ![DELETE](https://img.shields.io/badge/DELETE-red) | /v1/customers/{id} | Delete a customer and all its data |
 
 List filters: `firstName`, `lastName`
 
 ### 🏠 Address
 
-| Method | Endpoint                                  | Description            |
-|--------|-------------------------------------------|------------------------|
-| POST   | /v1/customers/{customerId}/addresses      | Create an address      |
-| GET    | /v1/customers/{customerId}/addresses      | List addresses (paged) |
-| GET    | /v1/customers/{customerId}/addresses/{id} | Get an address by ID   |
-| PUT    | /v1/customers/{customerId}/addresses/{id} | Update an address      |
-| DELETE | /v1/customers/{customerId}/addresses/{id} | Delete an address      |
+| Method                                             | Endpoint                                  | Description            |
+|----------------------------------------------------|-------------------------------------------|------------------------|
+| ![POST](https://img.shields.io/badge/POST-green)   | /v1/customers/{customerId}/addresses      | Create an address      |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{customerId}/addresses      | List addresses (paged) |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{customerId}/addresses/{id} | Get an address by ID   |
+| ![PUT](https://img.shields.io/badge/PUT-orange)    | /v1/customers/{customerId}/addresses/{id} | Update an address      |
+| ![DELETE](https://img.shields.io/badge/DELETE-red) | /v1/customers/{customerId}/addresses/{id} | Delete an address      |
 
 List filters: `street`, `city`, `county`, `country`, `eircode`
 
 ### 📧 Email
 
-| Method | Endpoint                               | Description         |
-|--------|----------------------------------------|---------------------|
-| POST   | /v1/customers/{customerId}/emails      | Create an email     |
-| GET    | /v1/customers/{customerId}/emails      | List emails (paged) |
-| GET    | /v1/customers/{customerId}/emails/{id} | Get an email by ID  |
-| PUT    | /v1/customers/{customerId}/emails/{id} | Update an email     |
-| DELETE | /v1/customers/{customerId}/emails/{id} | Delete an email     |
+| Method                                             | Endpoint                               | Description         |
+|----------------------------------------------------|----------------------------------------|---------------------|
+| ![POST](https://img.shields.io/badge/POST-green)   | /v1/customers/{customerId}/emails      | Create an email     |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{customerId}/emails      | List emails (paged) |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{customerId}/emails/{id} | Get an email by ID  |
+| ![PUT](https://img.shields.io/badge/PUT-orange)    | /v1/customers/{customerId}/emails/{id} | Update an email     |
+| ![DELETE](https://img.shields.io/badge/DELETE-red) | /v1/customers/{customerId}/emails/{id} | Delete an email     |
 
 List filters: `type` (`WORK`, `PERSONAL`), `email`
 
 ### 🪪 Document
 
-| Method | Endpoint                                  | Description            |
-|--------|-------------------------------------------|------------------------|
-| POST   | /v1/customers/{customerId}/documents      | Create a document      |
-| GET    | /v1/customers/{customerId}/documents      | List documents (paged) |
-| GET    | /v1/customers/{customerId}/documents/{id} | Get a document by ID   |
-| PUT    | /v1/customers/{customerId}/documents/{id} | Update a document      |
-| DELETE | /v1/customers/{customerId}/documents/{id} | Delete a document      |
+| Method                                             | Endpoint                                  | Description            |
+|----------------------------------------------------|-------------------------------------------|------------------------|
+| ![POST](https://img.shields.io/badge/POST-green)   | /v1/customers/{customerId}/documents      | Create a document      |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{customerId}/documents      | List documents (paged) |
+| ![GET](https://img.shields.io/badge/GET-blue)      | /v1/customers/{customerId}/documents/{id} | Get a document by ID   |
+| ![PUT](https://img.shields.io/badge/PUT-orange)    | /v1/customers/{customerId}/documents/{id} | Update a document      |
+| ![DELETE](https://img.shields.io/badge/DELETE-red) | /v1/customers/{customerId}/documents/{id} | Delete a document      |
 
 List filters: `type` (`DRIVER_LICENSE`, `PASSPORT`, `PPS`), `documentNumber`
 
